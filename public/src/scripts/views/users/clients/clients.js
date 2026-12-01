@@ -1481,7 +1481,7 @@ export class Clients {
                     try {
                         await deleteControllerEntity(entityId, 'netguard/users');
                         new CloseDialog().x(dialogContent);
-                        new Clients().render(infoPage.offset, infoPage.currentPage, infoPage.search, infoPage.showGuards);
+                        new Clients().render(infoPage.offset, infoPage.currentPage, infoPage.search);
                     } catch (err) {
                         console.error(err);
                         alert("Error al eliminar usuario: " + (err.message || err));

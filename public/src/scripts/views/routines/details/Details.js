@@ -5,7 +5,7 @@
 //
 import { Config } from "../../../Configs.js";
 import { getEntityData, getUserInfo, getFile, getFilterEntityData, getFilterEntityCount, updateEntity, sendMail2 } from "../../../endpoints.js";
-import { CloseDialog, renderRightSidebar, drawTagsIntoTables, filterDataByHeaderType, inputObserver, pageNumbers, fillBtnPagination, calculateLine, searchUniversalSingle, currentDateTime, generateRoutineReportXlsx, sleep } from "../../../tools.js";
+import { CloseDialog, renderRightSidebar, drawTagsIntoTables, filterDataByHeaderType, inputObserver, pageNumbers, fillBtnPagination, calculateLine, searchUniversalSingle, currentDateTime, generateRoutineReportXlsx, sleep, buildDateAndTimeRange } from "../../../tools.js";
 import { UIContentLayout, UIRightSidebar } from "./Layout.js";
 import { UITableSkeletonTemplate } from "./Template.js";
 import { exportRoutineDetailCsv, exportRoutineDetailPdf, exportRoutineDetailXls } from "../../../exportFiles/routines_details.js";
@@ -1047,22 +1047,6 @@ export class RoutineRegisters {
                             endTime: document.getElementById('end-time'),
                         };
 
-                        const timeConditions = [];
-                        if (_values.startTime.value <= _values.endTime.value) {
-                            timeConditions.push(
-                                { "property": "creationTime", "operator": ">=", "value": `${_values.startTime.value}:00` },
-                                { "property": "creationTime", "operator": "<=", "value": `${_values.endTime.value}:59` }
-                            );
-                        } else {
-                            timeConditions.push({
-                                "group": "OR",
-                                "conditions": [
-                                    { "property": "creationTime", "operator": ">=", "value": `${_values.startTime.value}:00` },
-                                    { "property": "creationTime", "operator": "<=", "value": `${_values.endTime.value}:59` }
-                                ]
-                            });
-                        }
-
                         let taskId = TaskManager.addTask("Generación de Reportes", 1);
 
                         _closeButton.onclick = () => {
@@ -1157,9 +1141,7 @@ export class RoutineRegisters {
                                                         { "property": "customer.id", "operator": "=", "value": String(customer.id).trim() },
                                                         { "property": "routine.id", "operator": "=", "value": String(routine.id).trim() },
                                                         { "property": "routineState.name", "operator": `${conditionStatus}`, "value": `${status ? 'No cumplido' : ""}` },
-                                                        { "property": "creationDate", "operator": ">=", "value": `${_values.start.value}` },
-                                                        { "property": "creationDate", "operator": "<=", "value": `${_values.end.value}` },
-                                                        ...timeConditions
+                                                        buildDateAndTimeRange('creationDate', 'creationTime', _values.start.value, _values.startTime.value, _values.end.value, _values.endTime.value)
                                                     ]
                                                 }
                                             });
@@ -1207,17 +1189,7 @@ export class RoutineRegisters {
                                                                     "operator": `${conditionStatus}`,
                                                                     "value": `${status ? 'No cumplido' : ""}`
                                                                 },
-                                                                {
-                                                                    "property": "creationDate",
-                                                                    "operator": ">=",
-                                                                    "value": `${_values.start.value}`
-                                                                },
-                                                                {
-                                                                    "property": "creationDate",
-                                                                    "operator": "<=",
-                                                                    "value": `${_values.end.value}`
-                                                                },
-                                                                ...timeConditions
+                                                                buildDateAndTimeRange('creationDate', 'creationTime', _values.start.value, _values.startTime.value, _values.end.value, _values.endTime.value)
                                                             ],
                                                         },
                                                         sort: `-createdDate`,
@@ -1434,17 +1406,7 @@ export class RoutineRegisters {
                                                 "operator": `${conditionStatus}`,
                                                 "value": `${status ? 'No cumplido' : ""}`
                                             },
-                                            {
-                                                "property": "creationDate",
-                                                "operator": ">=",
-                                                "value": `${_values.start.value}`
-                                            },
-                                            {
-                                                "property": "creationDate",
-                                                "operator": "<=",
-                                                "value": `${_values.end.value}`
-                                            },
-                                            ...timeConditions,
+                                            buildDateAndTimeRange('creationDate', 'creationTime', _values.start.value, _values.startTime.value, _values.end.value, _values.endTime.value)
                                         ],
                                     },
                                     sort: `-createdDate`,

@@ -1,7 +1,9 @@
-import { visitToStimate, generateFileSimpleXls, generateFileSimpleCsv, getReportLogo } from "../tools.js";
+import { visitToStimate, generateFileSimpleXls, generateFileSimpleCsv } from "../tools.js";
 import { exportNetGuardStatisticalReport } from "./statisticalReport.js";
+import { getReportLogoDataUrl } from "./reportLogoHelper.js";
 
-const exportVisitPdfPortraitLegacy = (ar, start, end) => {
+const exportVisitPdfPortraitLegacy = async (ar, start, end) => {
+    const reportLogoUrl = await getReportLogoDataUrl();
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
@@ -31,8 +33,13 @@ const exportVisitPdfPortraitLegacy = (ar, start, end) => {
         // Thick blue line at top
         doc.setFillColor(0, 32, 96);
         doc.rect(10, 10, pageWidth - 20, 2, 'F');
-        // Logo on the left - Resized to match the tight text block height
-        doc.addImage(getReportLogo("./public/src/assets/pictures/logo_os.png"), "PNG", 10, 16.5, 33, 11);
+        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
+            try {
+                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 10, 16.5, 33, 11);
+            } catch (e) {
+                console.warn("Error agregando logotipo del reporte:", e);
+            }
+        }
         // Title and Subtitle - Restored tight vertical spacing
         doc.setFont(undefined, 'bold');
         doc.setTextColor(0, 32, 96);
@@ -335,7 +342,8 @@ const exportVisitPdfPortraitLegacy = (ar, start, end) => {
 // El formato horizontal permite conservar todos los campos de la bitácora sin
 // truncar el detalle de entrada/salida. Se mantienen los logotipos actuales
 // del reporte (logo_os y logo_n); la maqueta recibida solo sirve de referencia.
-export const exportVisitPdf = (ar, start, end) => {
+export const exportVisitPdf = async (ar, start, end) => {
+    const reportLogoUrl = await getReportLogoDataUrl();
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
@@ -392,8 +400,13 @@ export const exportVisitPdf = (ar, start, end) => {
     const drawHeader = (continuation = false) => {
         doc.setFillColor(0, 32, 96);
         doc.rect(margin, 10, tableWidth, 2, 'F');
-        // Versión optimizada del logo corporativo
-        doc.addImage(getReportLogo('./public/src/assets/pictures/logo_os.png'), 'PNG', margin, 15.75, 48, 8.5);
+        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
+            try {
+                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", margin, 15.75, 48, 8.5);
+            } catch (e) {
+                console.warn("Error agregando logotipo del reporte:", e);
+            }
+        }
         doc.setTextColor(0, 32, 96);
         doc.setFont(undefined, 'bold');
         doc.setFontSize(15);

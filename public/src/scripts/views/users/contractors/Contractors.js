@@ -1229,7 +1229,7 @@ export class Contractors {
                     try {
                         await deleteControllerEntity(entityId, 'netguard/users');
                         new CloseDialog().x(dialogContent);
-                        new Contractors().render(infoPage.offset, infoPage.currentPage, infoPage.search, infoPage.showGuards);
+                        new Contractors().render(infoPage.offset, infoPage.currentPage, infoPage.search);
                     } catch (err) {
                         console.error(err);
                         alert("Error al eliminar usuario: " + (err.message || err));

@@ -1,0 +1,435 @@
+.business-mail-page {
+  --primary: #5B79E8;
+  --primary-hover: #7290F2;
+  --primary-active: #4863D4;
+  --primary-tint: rgba(91, 121, 232, 0.12);
+  --surface: #FFFFFF;
+  --surface-2: #F1F5F9;
+  --surface-input: #FFFFFF;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #706F8E;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.02);
+  --success: #16a34a;
+  --danger: #dc2626;
+
+  padding: 32px;
+  min-height: 600px;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.business-mail-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 1100px;
+  margin-bottom: 24px;
+
+  &__icon, .business-mail-section__icon, .business-mail-help__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: var(--primary);
+    background: var(--primary-tint);
+  }
+
+  &__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 19px;
+  }
+
+  &__eyebrow {
+    margin: 1px 0 5px;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: $bold;
+    letter-spacing: .08em;
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 25px;
+    line-height: 1.2;
+  }
+
+  > div > p:last-child {
+    margin: 7px 0 0;
+    max-width: 700px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+.business-mail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 275px;
+  gap: 20px;
+  max-width: 1100px;
+  align-items: start;
+}
+
+.business-mail-form {
+  display: grid;
+  gap: 16px;
+}
+
+.business-mail-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+
+  & > i {
+    margin-top: 2px;
+    color: var(--primary);
+  }
+
+  &.is-verified {
+    border-color: rgba(22, 163, 74, .45);
+    background: rgba(22, 163, 74, .08);
+    & > i { color: var(--success); }
+  }
+
+  &.is-error {
+    border-color: rgba(220, 38, 38, .45);
+    background: rgba(220, 38, 38, .08);
+    & > i { color: var(--danger); }
+  }
+}
+
+.business-mail-section, .business-mail-help {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.business-mail-section {
+  padding: 20px;
+}
+
+.business-mail-section__heading {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.business-mail-section__icon {
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.business-mail-section h2, .business-mail-help h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: $bold;
+}
+
+.business-mail-section__heading p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.business-mail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.business-mail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.business-mail-field--wide {
+  grid-column: 1 / -1;
+}
+
+.business-mail-field label {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: $semiBold;
+  line-height: 1.3;
+}
+
+.business-mail-field label span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: $regular;
+}
+
+.business-mail-field input, .business-mail-field select {
+  display: block;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding: 0 11px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  outline: none;
+  background: var(--surface-input);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+
+  &:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-tint);
+  }
+}
+
+.business-mail-field input::placeholder {
+  color: var(--text-muted);
+  opacity: .72;
+}
+
+.business-mail-field__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+
+  i {
+    margin-top: 2px;
+    color: var(--primary);
+  }
+}
+
+.business-mail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+
+  .btn {
+    min-height: 36px;
+    height: 36px;
+  }
+
+  .btn_secondary {
+    color: var(--text-primary);
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+
+    i {
+      color: inherit;
+    }
+
+    &:hover:not(:disabled) {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--primary-tint);
+    }
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 1;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-color: var(--border);
+
+    i {
+      color: inherit;
+    }
+  }
+
+  > span {
+    flex-basis: 100%;
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+}
+
+.business-mail-help {
+  padding: 20px;
+  background: var(--surface-2);
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  > p {
+    margin: 9px 0 14px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.4;
+
+    i {
+      color: var(--success);
+      margin-top: 2px;
+    }
+  }
+}
+
+.business-mail-document-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.business-mail-document-option {
+  position: relative;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  min-height: 72px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-input);
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+
+  &:hover {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+  }
+
+  > input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    opacity: 0;
+    border: 0 !important;
+  }
+
+  &__check {
+    display: inline-flex;
+    flex: 0 0 21px;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    margin-top: 1px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 6px;
+    color: transparent;
+    background: var(--surface);
+    transition: all .15s ease;
+
+    i {
+      font-size: 11px;
+    }
+  }
+
+  > input:checked + &__check {
+    border-color: var(--primary);
+    color: #fff;
+    background: var(--primary);
+    box-shadow: 0 3px 8px rgba(91, 121, 232, .24);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+  }
+
+  > input:focus-visible + &__check {
+    outline: 3px solid var(--primary-tint);
+    outline-offset: 2px;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+
+    strong {
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: $semiBold;
+      line-height: 1.3;
+    }
+
+    small {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: $regular;
+      line-height: 1.4;
+    }
+  }
+}
+
+.business-mail-monthly-toggle {
+  grid-template-columns: 1fr;
+  margin-top: 15px;
+
+  .business-mail-document-option {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .business-mail-layout { grid-template-columns: 1fr; }
+  .business-mail-help { display: none; }
+}
+
+@media (max-width: 640px) {
+  .business-mail-page { padding: 20px 16px; }
+  .business-mail-header { gap: 12px; }
+  .business-mail-header h1 { font-size: 21px; }
+  .business-mail-header__icon { width: 40px; height: 40px; border-radius: 12px; }
+  .business-mail-section { padding: 16px; }
+  .business-mail-fields { grid-template-columns: 1fr; }
+  .business-mail-field--wide { grid-column: auto; }
+  .business-mail-document-options { grid-template-columns: 1fr; }
+}

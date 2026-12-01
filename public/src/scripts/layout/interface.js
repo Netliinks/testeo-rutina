@@ -18,6 +18,7 @@ import { Events } from "../views/binnacle/Events/EventsView.js";
 import { Notes } from "../views/binnacle/notes/NotesView.js";
 import { AlertsRegisters } from "./alert/alertpage.js";
 import { TaskManager } from "../TaskManager.js";
+import { ChangeReportLogo } from "./changeReportLogo/changeReportLogo.js";
 let infoPage = {
     count: 0,
     counter: 10,
@@ -325,6 +326,7 @@ export class RenderApplicationUI {
                 <button class="btn btn_transparent btn_widder" id="permit-notify">🔔 Activar notificaciones</button>
                 <button class="btn btn_transparent btn_widder" id="change-customer">Cambiar Empresa</button>
                 <!--<button class="btn btn_transparent btn_widder">Preferencias</button>-->
+                <button class="btn btn_transparent btn_widder" id="change-report-logo" style="color: var(--text-secondary); text-align: left; margin-bottom: 4px;">🖼️ Logotipo de reportes</button>
                 <button class="btn btn_transparent btn_widder" id="change-password">Cambiar Contraseña</button>
                 <br>
                 <button class="btn btn_primary btn_widder" id="logout-button">Cerrar sesión</button>
@@ -433,6 +435,7 @@ export class RenderApplicationUI {
         document.addEventListener('pointerdown', infoPage.closeSettingsOnOutsideClick);
         options.addEventListener('click', () => {
             const changePassword = document.getElementById('change-password');
+            const changeReportLogo = document.getElementById('change-report-logo');
             const changeCustomer = document.getElementById('change-customer');
             const logoutButton = document.getElementById('logout-button');
             settingOptions.classList.toggle("user_settings_visible");
@@ -460,6 +463,13 @@ export class RenderApplicationUI {
                 new ChangePassword().render();
                 //new CloseDialog().x(settingOptions);
             });
+            if (changeReportLogo) {
+                changeReportLogo.addEventListener("click", () => {
+                    if (settingOptions)
+                        settingOptions.classList.remove("user_settings_visible");
+                    new ChangeReportLogo().render();
+                });
+            }
             changeCustomer.addEventListener("click", () => {
                 const activeTask = Config.backgroundTasks.find(t => t.status === 'running');
                 if (activeTask) {

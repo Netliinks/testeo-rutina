@@ -1,6 +1,6 @@
 // @filename: Routines.ts
 import { registerEntity, getUserInfo, getEntityData, updateEntity, getFilterEntityData, getFilterEntityCount, deleteEntity, getFile, sendMail2, generateRoutineTimes, deleteControllerEntity } from "../../../endpoints.js";
-import { drawTagsIntoTables, inputObserver, inputSelect, CloseDialog, filterDataByHeaderType, pageNumbers, fillBtnPagination, currentDateTime, getDetails, getDetails2, generateFileSimpleXls, generateRoutineReportXlsx, sleep, equivalentTime } from "../../../tools.js";
+import { drawTagsIntoTables, inputObserver, inputSelect, CloseDialog, filterDataByHeaderType, pageNumbers, fillBtnPagination, currentDateTime, getDetails, getDetails2, generateFileSimpleXls, generateRoutineReportXlsx, sleep, equivalentTime, buildDateAndTimeRange } from "../../../tools.js";
 import { Config } from "../../../Configs.js";
 import { tableLayout } from "./Layout.js";
 import { tableLayoutTemplate } from "./Template.js";
@@ -2181,22 +2181,6 @@ export class Routines {
               endTime: document.getElementById('end-time'),
             };
 
-            const timeConditions = [];
-            if (_values.startTime.value <= _values.endTime.value) {
-              timeConditions.push(
-                { "property": "creationTime", "operator": ">=", "value": `${_values.startTime.value}:00` },
-                { "property": "creationTime", "operator": "<=", "value": `${_values.endTime.value}:59` }
-              );
-            } else {
-              timeConditions.push({
-                "group": "OR",
-                "conditions": [
-                  { "property": "creationTime", "operator": ">=", "value": `${_values.startTime.value}:00` },
-                  { "property": "creationTime", "operator": "<=", "value": `${_values.endTime.value}:59` }
-                ]
-              });
-            }
-
             let rawToExport = (offset) => {
               return JSON.stringify({
                 "filter": {
@@ -2204,9 +2188,7 @@ export class Routines {
                     { "property": `customer.id`, "operator": "=", "value": `${customerId}` },
                     { "property": "routine.id", "operator": `=`, "value": `${entityId}` },
                     { "property": "routineState.name", "operator": `${conditionStatus}`, "value": `${status ? 'No cumplido' : ""}` },
-                    { "property": "creationDate", "operator": ">=", "value": `${_values.start.value}` },
-                    { "property": "creationDate", "operator": "<=", "value": `${_values.end.value}` },
-                    ...timeConditions
+                    buildDateAndTimeRange('creationDate', 'creationTime', _values.start.value, _values.startTime.value, _values.end.value, _values.endTime.value)
                   ],
                 },
                 sort: `-createdDate`,
@@ -2274,6 +2256,8 @@ export class Routines {
                   "fin": `${_values.end.value} ${_values.endTime.value}`,
                   "fecha": `${register.creationDate}`,
                   "hora": `${register.creationTime}`,
+                  "fechaObjetivo": `${register?.targetDate ?? ''}`,
+                  "horaObjetivo": `${register?.targetTime ?? ''}`,
                   "estado": `${register?.routineState?.name ?? ''}`,
                   "latitud": `${register?.latitude ?? ''}`,
                   "longitud": `${register?.longitude ?? ''}`,

@@ -976,7 +976,7 @@ export class SuperUsers {
                                 }
                             }
                         
-                            generateFileSimpleXls(users,"Administrador","csv");
+                            generateFileSimpleXls(users,"Administrador","xls");
                             const _dialog = document.getElementById('dialog-content');
                             new CloseDialog().x(_dialog);
                             onPressed = false;
@@ -1324,7 +1324,7 @@ export class SuperUsers {
                   try {
                       await deleteControllerEntity(entityId, 'netguard/users');
                       new CloseDialog().x(dialogContent);
-                      new SuperUsers().render(infoPage.offset, infoPage.currentPage, infoPage.search, infoPage.showGuards);
+                      new SuperUsers().render(infoPage.offset, infoPage.currentPage, infoPage.search);
                   } catch (err) {
                       console.error(err);
                       alert("Error al eliminar usuario: " + (err.message || err));

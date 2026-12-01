@@ -1,13 +1,6 @@
 import { getEntitiesData, getUserInfo, getFilterEntityData, getFilterEntityCount, getEntityData, registerEntity, _userAgent } from "./endpoints.js";
 import { Config } from "./Configs.js";
 
-export const getReportLogo = (defaultLogo = "./public/src/assets/pictures/report.png") => {
-    const businessId = Config.currentUser?.business?.id;
-    if (businessId === '04a43f73-9089-9e30-0312-5c0e2cf3d443') {
-        return defaultLogo;
-    }
-    return "./public/src/assets/pictures/logo_n.png";
-};
 // Un reporte sin meta configurada no debe quedar como N/A. Sin una meta no es
 // posible medir cumplimiento, por lo que el resultado es 0 %. En todos los
 // demás casos se limita a 100 %.
@@ -1318,9 +1311,9 @@ function calcularMarcacionesPorFrecuencia(inicio, fin, horaInicio, horaFin, frec
         if (esTurnoNocturno) {
             finTurno.setDate(finTurno.getDate() + 1);
         }
-        for (let inicioVentana = new Date(inicioTurno); inicioVentana < finTurno; inicioVentana.setMinutes(inicioVentana.getMinutes() + frecuencia)) {
+        for (let inicioVentana = new Date(inicioTurno); inicioVentana <= finTurno; inicioVentana.setMinutes(inicioVentana.getMinutes() + frecuencia)) {
             const finVentana = new Date(Math.min(inicioVentana.getTime() + (frecuencia * 60 * 1000), finTurno.getTime()));
-            if (finVentana > rangoInicio && inicioVentana <= rangoFin) {
+            if (finVentana >= rangoInicio && inicioVentana <= rangoFin) {
                 marcaciones.push({
                     fechaHora: new Date(inicioVentana),
                     fechaHoraFin: finVentana,
@@ -1512,7 +1505,7 @@ export const auditResponse = (conditions) => {
                             variables.totalRealizadas += 1;
                             const creationDateTime = new Date(`${element2["creationDate"]}T${element2["creationTime"]}`);
                             const indice = routineScheduleG.findIndex(data => data.id === element2['routineSchedule']['id']);
-                            const ventana = routineScheduleG[indice]?.rangos.find((rango) => (creationDateTime >= rango.fechaHora && creationDateTime < rango.fechaHoraFin));
+                            const ventana = routineScheduleG[indice]?.rangos.find((rango) => (creationDateTime >= rango.fechaHora && creationDateTime <= rango.fechaHoraFin));
                             if (ventana && ventana.count === 0) {
                                 ventana.count += 1;
                                 variables.totalValidas += 1;
@@ -1573,37 +1566,55 @@ export const routineToStimate = (conditions, rawRoutines) => {
     const users = [];
     for (let i = 0; i < key.length; i++) {
         let objects = objRoutine[key[i]];
-        objects.map(element => {
-            const index = users.findIndex(u => u.id === element.user.id);
-            if (index !== -1) {
-                // Si existe: Actualizar (reemplazar el objeto en el índice encontrado)
-                users[index].routines += 1; // Incrementar el contador de visitas
-            }
-            else {
-                // Si no existe: Insertar
-                // 1. Diferencia en milisegundos
-                const fecha1 = new Date(conditions.filterStartDate);
-                const fecha2 = new Date(conditions.filterEndDate);
-                const diferenciaMs = Math.abs(fecha2.getTime() - fecha1.getTime());
-                // 2. Convertir a días (redondear para evitar errores de zona horaria)
-                const dias = Math.ceil(diferenciaMs / (1000 * 60 * 60 * 24));
-                // 3. Contar ambos extremos (sumar 1)
-                const totalDias = dias + 1;
-                users.push({
-                    id: element.user.id,
-                    name: `${element.user?.firstName ?? ''} ${element.user?.lastName ?? ''} ${element.user?.secondLastName ?? ''}`,
+        objects.forEach(element => {
+            const userId = element.user?.id;
+            if (!userId) return;
+            let userObj = users.find(u => u.id === userId);
+            if (!userObj) {
+                userObj = {
+                    id: userId,
+                    name: `${element.user?.firstName ?? ''} ${element.user?.lastName ?? ''} ${element.user?.secondLastName ?? ''}`.trim(),
                     username: element.user?.username ?? '',
                     customer: `${element.customer?.name ?? ''}`,
-                    routines: 1,
-                    requerido: calculateRequiredRecords(element?.customer?.reqNroRoutine, totalDias),
-                    cumplimiento: 0
-                });
+                    routines: 0,
+                    requerido: 0,
+                    cumplimiento: 0,
+                    processedSchedules: new Set()
+                };
+                users.push(userObj);
+            }
+            userObj.routines += 1;
+
+            const schedule = element.routineSchedule;
+            if (schedule?.id && schedule?.scheduleTime && schedule?.scheduleTimeEnd && schedule?.frequency) {
+                if (!userObj.processedSchedules.has(schedule.id)) {
+                    userObj.processedSchedules.add(schedule.id);
+                    const esperadas = calcularMarcacionesPorFrecuencia(
+                        conditions.filterStartDate,
+                        conditions.filterEndDate,
+                        schedule.scheduleTime,
+                        schedule.scheduleTimeEnd,
+                        schedule.frequency,
+                        conditions.filterStartTime || '00:00:00',
+                        conditions.filterEndTime || '23:59:59'
+                    );
+                    userObj.requerido += esperadas.totalEsperado;
+                }
             }
         });
     }
     for (let i = 0; i < users.length; i++) {
+        if (users[i].requerido === 0) {
+            const firstElement = rawRoutines.find(r => r.user?.id === users[i].id);
+            const fecha1 = new Date(conditions.filterStartDate);
+            const fecha2 = new Date(conditions.filterEndDate);
+            const diferenciaMs = Math.abs(fecha2.getTime() - fecha1.getTime());
+            const totalDias = Math.ceil(diferenciaMs / (1000 * 60 * 60 * 24)) + 1;
+            users[i].requerido = calculateRequiredRecords(firstElement?.customer?.reqNroRoutine, totalDias);
+        }
         const cumplimiento = calculateCompliancePercentage(users[i].routines, users[i].requerido).toFixed(2);
         users[i].cumplimiento = cumplimiento;
+        delete users[i].processedSchedules;
     }
     return users;
 };
@@ -2022,6 +2033,29 @@ export const generateRoutineReportXlsx = async (rows, {
 
 // Función para pausar
 export const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+export const buildDateAndTimeRange = (dateProperty, timeProperty, startDate, startTime, endDate, endTime) => {
+    const formattedStartTime = startTime ? (startTime.length === 5 ? `${startTime}:00` : startTime) : '00:00:00';
+    const formattedEndTime = endTime ? (endTime.length === 5 ? `${endTime}:59` : endTime) : '23:59:59';
+    if (startDate === endDate) {
+        return {
+            group: 'AND',
+            conditions: [
+                { property: dateProperty, operator: '=', value: startDate },
+                { property: timeProperty, operator: '>=', value: formattedStartTime },
+                { property: timeProperty, operator: '<=', value: formattedEndTime }
+            ]
+        };
+    }
+    return {
+        group: 'OR',
+        conditions: [
+            { group: 'AND', conditions: [{ property: dateProperty, operator: '=', value: startDate }, { property: timeProperty, operator: '>=', value: formattedStartTime }] },
+            { group: 'AND', conditions: [{ property: dateProperty, operator: '>', value: startDate }, { property: dateProperty, operator: '<', value: endDate }] },
+            { group: 'AND', conditions: [{ property: dateProperty, operator: '=', value: endDate }, { property: timeProperty, operator: '<=', value: formattedEndTime }] }
+        ]
+    };
+};
 /**
  * Infiere si un timestamp sin timezone es UTC comparando su hora
  * contra una hora de referencia (ej: creationTime del dispositivo).

@@ -1,12 +1,20 @@
 //import {generateFile } from "../tools";
-import { routineToStimate, generateFileSimpleXls, generateFileSimpleCsv, getReportLogo } from "../tools.js";
+import { routineToStimate, generateFileSimpleXls, generateFileSimpleCsv } from "../tools.js";
 import { exportNetGuardStatisticalReport } from "./statisticalReport.js";
-export const exportRoutineDetailPdf = (ar, start, end) => {
+import { getReportLogoDataUrl } from "./reportLogoHelper.js";
+export const exportRoutineDetailPdf = async (ar, start, end) => {
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
     var doc = new jsPDF();
-    doc.addImage(getReportLogo("./public/src/assets/pictures/report.png"), "PNG", 10, 10, 30, 10);
+    const reportLogoUrl = await getReportLogoDataUrl();
+    if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
+        try {
+            doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 10, 10, 30, 10);
+        } catch (e) {
+            console.warn("Error agregando logotipo del reporte:", e);
+        }
+    }
     doc.setDrawColor(0, 0, 128);
     doc.setFont(undefined, 'bold');
     doc.setTextColor(0, 0, 128);

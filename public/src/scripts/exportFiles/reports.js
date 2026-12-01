@@ -1,13 +1,21 @@
-import { reportToStimate, generateFileSimpleXls, generateFileSimpleCsv, getReportLogo } from "../tools.js";
+import { reportToStimate, generateFileSimpleXls, generateFileSimpleCsv } from "../tools.js";
 import { exportNetGuardStatisticalReport } from "./statisticalReport.js";
+import { getReportLogoDataUrl } from "./reportLogoHelper.js";
 
 //import {generateFile } from "../tools";
-const exportReportPdfPortraitLegacy = (ar, start, end) => {
+const exportReportPdfPortraitLegacy = async (ar, start, end) => {
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
     var doc = new jsPDF();
-    doc.addImage(getReportLogo("./public/src/assets/pictures/report.png"), "PNG", 10, 10, 30, 10);
+    const reportLogoUrl = await getReportLogoDataUrl();
+    if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
+        try {
+            doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 10, 10, 30, 10);
+        } catch (e) {
+            console.warn("Error agregando logotipo del reporte:", e);
+        }
+    }
     doc.setDrawColor(0, 0, 128);
     doc.setFont(undefined, 'bold');
     doc.setTextColor(0, 0, 128);
@@ -102,7 +110,8 @@ const exportReportPdfPortraitLegacy = (ar, start, end) => {
 
 // Generador vigente: conserva los registros de reportes y los presenta con
 // la identidad visual horizontal utilizada en los reportes de visitas y rutinas.
-export const exportReportPdf = (ar, start, end) => {
+export const exportReportPdf = async (ar, start, end) => {
+    const reportLogoUrl = await getReportLogoDataUrl();
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
@@ -134,8 +143,13 @@ export const exportReportPdf = (ar, start, end) => {
     const drawHeader = (continuation = false) => {
         doc.setFillColor(0, 32, 96);
         doc.rect(margin, 10, contentWidth, 2, 'F');
-        // Se conserva el logo original si business.id coincide, si no se usa logo_n.png.
-        doc.addImage(getReportLogo('./public/src/assets/pictures/logo_os.png'), 'PNG', margin, 15.75, 48, 8.5);
+        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
+            try {
+                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", margin, 15.75, 48, 8.5);
+            } catch (e) {
+                console.warn("Error agregando logotipo del reporte:", e);
+            }
+        }
         doc.setTextColor(0, 32, 96);
         doc.setFont(undefined, 'bold');
         doc.setFontSize(15);

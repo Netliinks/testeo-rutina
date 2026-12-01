@@ -132,16 +132,15 @@ export class Procedures {
         let row = document.createElement('tr');
         row.innerHTML += `
           <td>${procedure.name}</td>
-          <td>
-          
-
-            <button class="button download-file" id="download-file" data-entityId="${procedure.name}%${procedure.file}">
-            <i class="fa-solid fa-download"></i>
-            </button>
-          </td>
           
           <td class="entity_options">
-
+            <button class="button download-file" id="download-file" data-entityId="${procedure.name}%${procedure.file}">
+              <i class="fa-solid fa-download"></i>
+            </button>
+            
+            <button class="button btn_delete delete-procedure" data-id="${procedure.id}">
+              <i class="fa-solid fa-trash"></i>
+            </button>
           </td>
         `;
         table.appendChild(row);
@@ -149,10 +148,9 @@ export class Procedures {
     }
     this.register();
     this.download();
-    //FUNCION PARA DESCARGAR EL ARCHIVO
-
-
+    this.remove();
   }
+
   download() {
     const download = document.querySelectorAll('#download-file');
     download.forEach((downfile) => {
@@ -177,9 +175,26 @@ export class Procedures {
 
       });
     });
-
-
   }
+
+  remove() {
+    const deleteButtons = document.querySelectorAll('.delete-procedure');
+    deleteButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        if (confirm('¿Está seguro de que desea eliminar este procedimiento?')) {
+          try {
+            await deleteEntity('Procedure_', id);
+            new Procedures().render(infoPage.offset, infoPage.currentPage, infoPage.search);
+          } catch (error) {
+            console.error('Error al eliminar procedimiento:', error);
+            alert('No se pudo eliminar el procedimiento');
+          }
+        }
+      });
+    });
+  }
+
   pagination(items, limitRows, currentPage) {
     const tableBody = document.getElementById('datatable-body');
     const paginationWrapper = document.getElementById('pagination-container');

@@ -281,6 +281,66 @@ export const sendMail2 = async (raw) => {
     }
 };
 
+export const getBusinessMailConfiguration = async () => {
+    const response = await fetch(`${NetliinkBase}rest/services/BusinessMailServiceBean/getMyConfiguration`, {
+        method: 'GET',
+        headers,
+        redirect: 'follow'
+    });
+    if (!response.ok)
+        throw new Error(`No se pudo cargar la configuración de correo (${response.status})`);
+    const text = await response.text();
+    return text ? JSON.parse(text) : {};
+};
+export const saveBusinessMailConfiguration = async (configuration) => {
+    const response = await fetch(`${NetliinkBase}rest/services/BusinessMailServiceBean/saveMyConfiguration`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ payloadJson: JSON.stringify(configuration) }),
+        redirect: 'follow'
+    });
+    if (!response.ok)
+        throw new Error(`No se pudo guardar la configuración de correo (${response.status})`);
+    const text = await response.text();
+    return text ? JSON.parse(text) : {};
+};
+export const testBusinessMailConfiguration = async () => {
+    const response = await fetch(`${NetliinkBase}rest/services/BusinessMailServiceBean/testMyConfiguration`, {
+        method: 'POST',
+        headers,
+        body: '{}',
+        redirect: 'follow'
+    });
+    if (!response.ok)
+        throw new Error(`No se pudo probar la configuración de correo (${response.status})`);
+    const text = await response.text();
+    return text ? JSON.parse(text) : {};
+};
+
+export const getReportLogo = async (businessId) => {
+    const response = await fetch(`${NetliinkBase}rest/services/BusinessLogoBean/getReportLogo`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ businessId }),
+        redirect: 'follow'
+    });
+    if (!response.ok) {
+        throw new Error(`No se pudo obtener el logotipo (${response.status}).`);
+    }
+    return response.json();
+};
+export const saveReportLogo = async (logoBase64, businessId) => {
+    const response = await fetch(`${NetliinkBase}rest/services/BusinessLogoBean/saveReportLogo`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ logoBase64, businessId }),
+        redirect: 'follow'
+    });
+    if (!response.ok) {
+        throw new Error(`No se pudo guardar el logotipo (${response.status}).`);
+    }
+    return response.json();
+};
 export const getFaceFile = async (path, storageName) => {
     const params = new URLSearchParams({ path, fileName: 'temp.png', storageName });
     const requestOptions = {

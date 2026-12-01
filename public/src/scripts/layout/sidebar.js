@@ -34,6 +34,7 @@ import { Models } from "../views/facerecognition/models/Models.js";
 import { Photos } from "../views/facerecognition/photos/Photos.js";
 import { Accesses } from "../views/facerecognition/accesses/Accesses.js";
 import { isFeatureEnabled, FEATURE_FLAG_FACE_MARCATIONS } from "../services/featureFlags.js";
+import { BusinessMailSettings } from "../views/mailSettings/BusinessMailSettings.js";
 
 export class Sidebar {
   constructor() {
@@ -298,6 +299,12 @@ export class Sidebar {
               </span>
             </div>
 
+            <div class="sidebar_item" id="render-business-mail-settings">
+              <span class="sidebar_item_label">
+                <i class="fa-regular fa-envelope"></i> <div class="label">Correo de empresa</div>
+              </span>
+            </div>
+
             <div class="sidebar_item" id="render-audit">
               <span class="sidebar_item_label">
                 <i class="fa-regular fa-abacus"></i> <div class="label">Reportes estadísticos</div>
@@ -481,6 +488,12 @@ renders() {
         clearTimeout(Config.timeOut);
         Config.currentScreen = null;
         new Tags().render(Config.offset, Config.currentPage, "");
+    });
+
+    document.getElementById('render-business-mail-settings')?.addEventListener('click', () => {
+        clearTimeout(Config.timeOut);
+        Config.currentScreen = null;
+        new BusinessMailSettings().render();
     });
   }
 }
