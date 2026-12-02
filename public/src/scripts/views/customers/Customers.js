@@ -654,6 +654,7 @@ export class Customers {
                     "permitVehicular": `${inputsCollection.vehicular.checked ? true : false}`,
                     "permitRoutine": `${inputsCollection.routine.checked ? true : false}`,
                     'permitVisitStatic': `${inputsCollection.qrstatic.checked ? true : false}`,
+                    'permitPersonalStatic': false,
                     'reqNroVisitEmer': `${inputsCollection.reqNroVisitEmer.value ?? 0}`,
                     'reqNroVehicle': `${inputsCollection.reqNroVehicle.value ?? 0}`,
                     'reqNroReport': `${inputsCollection.reqNroReport.value ?? 0}`,
