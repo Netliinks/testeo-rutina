@@ -1,5 +1,5 @@
 import { getEntitiesData, getUserInfo, getFilterEntityData, getEntityData, registerEntity, _userAgent, updateEntity, getFile, sendMail2 } from "../endpoints.js"
-import { getReportLogoDataUrl } from "./reportLogoHelper.js";
+import { getReportLogoInfo, drawReportLogo } from "./reportLogoHelper.js";
 //import { getDetails, getSearch } from "../tools.js";
 export const exportRoutinePdf = async (ar, start, end) => {
   //let control = await getSearch("service.id", ar.id, "Control")
@@ -9,14 +9,8 @@ export const exportRoutinePdf = async (ar, start, end) => {
     var doc = new jsPDF()
     let listImages = []
     const listRoutines = ['-2.1564602,-79.8936213','-2.1549851,-79.8949893','-2.1520254,-79.8977429','-2.1496744,-79.9004169','-2.1482098,-79.9032946','-2.1476567,-79.906736','-2.1469948,-79.9113936','-2.1455394,-79.914659'];
-    const reportLogoUrl = await getReportLogoDataUrl();
-    if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-        try {
-            doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 14, 11, 40, 8);
-        } catch (e) {
-            console.warn("Error agregando logotipo del reporte:", e);
-        }
-    }
+    const logoInfo = await getReportLogoInfo();
+    drawReportLogo(doc, logoInfo, 14, 11, 40, 8);
     //doc.setDrawColor(0, 0, 128);
     doc.setFont(undefined, 'bold')
     doc.setTextColor(0,0,0)
@@ -193,7 +187,7 @@ export const exportRoutinePdf = async (ar, start, end) => {
 }
 
 const exportRoutinePdf2Legacy = async (ar, users, flipImage) => {
-    const reportLogoUrl = await getReportLogoDataUrl();
+    const logoInfo = await getReportLogoInfo();
     //let control = await getSearch("service.id", ar.id, "Control")
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
@@ -218,13 +212,7 @@ const exportRoutinePdf2Legacy = async (ar, users, flipImage) => {
     //doc.text(164, 10, ar[0].code);
     //doc.text(164, 17, ar[0].version);
     //doc.text(164, 26, ar[0].date);
-    if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-        try {
-            doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 10, 14, 40, 8);
-        } catch (e) {
-            console.warn("Error agregando logotipo del reporte:", e);
-        }
-    }
+    drawReportLogo(doc, logoInfo, 10, 14, 40, 8);
     doc.setFont(undefined, 'bold');
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(12);
@@ -435,7 +423,7 @@ const exportRoutinePdf2Legacy = async (ar, users, flipImage) => {
 // Reporte de rutina con la identidad visual del reporte de trazabilidad.
 // Los datos siguen siendo exclusivamente los que entrega NetGuard.
 const exportRoutinePdf2Approx = async (ar, users, flipImage) => {
-    const reportLogoUrl = await getReportLogoDataUrl();
+    const logoInfo = await getReportLogoInfo();
     window.jsPDF = window.jspdf.jsPDF;
     const doc = new jsPDF();
     const report = Array.isArray(ar) ? ar : [];
@@ -479,13 +467,7 @@ const exportRoutinePdf2Approx = async (ar, users, flipImage) => {
         doc.setDrawColor(...colors.border);
         doc.roundedRect(margin, 9, width, continuation ? 16 : 18, 2, 2, 'FD');
         if (!continuation) {
-            if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-                try {
-                    doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 14, 14, 40, 8);
-                } catch (e) {
-                    console.warn("Error agregando logotipo del reporte:", e);
-                }
-            }
+            drawReportLogo(doc, logoInfo, 14, 14, 40, 8);
         }
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(continuation ? 11 : 13);
@@ -744,7 +726,7 @@ const exportRoutinePdf2Approx = async (ar, users, flipImage) => {
 // Implementación visual equivalente al reporte de trazabilidad de Trace.
 // Solo cambia la presentación: las fuentes de datos continúan siendo NetGuard.
 const exportRoutinePdf2PortraitLegacy = async (ar, users, flipImage, checkEmail, email, index = 1, total = 1) => {
-    const reportLogoUrl = await getReportLogoDataUrl();
+    const logoInfo = await getReportLogoInfo();
     window.jsPDF = window.jspdf.jsPDF;
     const doc = new jsPDF();
     const rows = Array.isArray(ar) ? ar : [];
@@ -823,13 +805,7 @@ const exportRoutinePdf2PortraitLegacy = async (ar, users, flipImage, checkEmail,
     const drawMainHeader = () => {
         doc.setFillColor(...NAVY);
         doc.rect(10, 5, 190, 1.5, 'F');
-        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-            try {
-                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 14, 11, 40, 8);
-            } catch (e) {
-                console.warn("Error agregando logotipo del reporte:", e);
-            }
-        }
+        drawReportLogo(doc, logoInfo, 14, 11, 40, 8);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(11);
         doc.setTextColor(...NAVY);
@@ -1188,7 +1164,7 @@ const exportRoutinePdf2PortraitLegacy = async (ar, users, flipImage, checkEmail,
 
 // Generador vigente: A4 horizontal para preservar toda la información de la rutina.
 export const exportRoutinePdf2 = async (ar, _users, flipImage, checkEmail, email, index = 1, total = 1) => {
-    const reportLogoUrl = await getReportLogoDataUrl();
+    const logoInfo = await getReportLogoInfo();
     window.jsPDF = window.jspdf.jsPDF;
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
     const rows = Array.isArray(ar) ? ar : [];
@@ -1242,13 +1218,7 @@ export const exportRoutinePdf2 = async (ar, _users, flipImage, checkEmail, email
     const drawHeader = (continuation = false) => {
         doc.setFillColor(...NAVY);
         doc.rect(MARGIN, 5, CONTENT_WIDTH, 1.5, 'F');
-        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-            try {
-                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", MARGIN + 4, 10, 40, 8);
-            } catch (e) {
-                console.warn("Error agregando logotipo del reporte:", e);
-            }
-        }
+        drawReportLogo(doc, logoInfo, MARGIN + 4, 10, 40, 8);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(12);
         doc.setTextColor(...NAVY);

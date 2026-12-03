@@ -1,6 +1,6 @@
 import { reportToStimate, generateFileSimpleXls, generateFileSimpleCsv } from "../tools.js";
 import { exportNetGuardStatisticalReport } from "./statisticalReport.js";
-import { getReportLogoDataUrl } from "./reportLogoHelper.js";
+import { getReportLogoInfo, drawReportLogo } from "./reportLogoHelper.js";
 
 //import {generateFile } from "../tools";
 const exportReportPdfPortraitLegacy = async (ar, start, end) => {
@@ -8,14 +8,8 @@ const exportReportPdfPortraitLegacy = async (ar, start, end) => {
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
     var doc = new jsPDF();
-    const reportLogoUrl = await getReportLogoDataUrl();
-    if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-        try {
-            doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 10, 10, 30, 10);
-        } catch (e) {
-            console.warn("Error agregando logotipo del reporte:", e);
-        }
-    }
+    const logoInfo = await getReportLogoInfo();
+    drawReportLogo(doc, logoInfo, 10, 10, 30, 10);
     doc.setDrawColor(0, 0, 128);
     doc.setFont(undefined, 'bold');
     doc.setTextColor(0, 0, 128);
@@ -111,7 +105,7 @@ const exportReportPdfPortraitLegacy = async (ar, start, end) => {
 // Generador vigente: conserva los registros de reportes y los presenta con
 // la identidad visual horizontal utilizada en los reportes de visitas y rutinas.
 export const exportReportPdf = async (ar, start, end) => {
-    const reportLogoUrl = await getReportLogoDataUrl();
+    const logoInfo = await getReportLogoInfo();
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
@@ -143,13 +137,7 @@ export const exportReportPdf = async (ar, start, end) => {
     const drawHeader = (continuation = false) => {
         doc.setFillColor(0, 32, 96);
         doc.rect(margin, 10, contentWidth, 2, 'F');
-        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-            try {
-                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", margin, 15.75, 48, 8.5);
-            } catch (e) {
-                console.warn("Error agregando logotipo del reporte:", e);
-            }
-        }
+        drawReportLogo(doc, logoInfo, margin, 15.75, 48, 8.5);
         doc.setTextColor(0, 32, 96);
         doc.setFont(undefined, 'bold');
         doc.setFontSize(15);

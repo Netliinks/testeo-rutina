@@ -100,7 +100,7 @@ export class ChangeReportLogo {
 
             <div class="dialog_message padding_8" style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
               <p style="font-size: 13px; color: var(--text-secondary); text-align: center; margin: 0;">
-                Sube la imagen que deseas utilizar en la parte superior de los reportes PDF exportados (Guías, Trazabilidad y Auditorías).
+                Sube la imagen que deseas utilizar en la parte superior de los reportes PDF exportados.
               </p>
 
               <div id="logo-error-banner" style="display: none; width: 100%; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; border-radius: 8px; padding: 10px 14px; font-size: 13px; text-align: center;"></div>

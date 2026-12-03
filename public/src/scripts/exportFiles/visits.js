@@ -1,9 +1,9 @@
 import { visitToStimate, generateFileSimpleXls, generateFileSimpleCsv } from "../tools.js";
 import { exportNetGuardStatisticalReport } from "./statisticalReport.js";
-import { getReportLogoDataUrl } from "./reportLogoHelper.js";
+import { getReportLogoInfo, drawReportLogo } from "./reportLogoHelper.js";
 
 const exportVisitPdfPortraitLegacy = async (ar, start, end) => {
-    const reportLogoUrl = await getReportLogoDataUrl();
+    const logoInfo = await getReportLogoInfo();
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
@@ -33,13 +33,7 @@ const exportVisitPdfPortraitLegacy = async (ar, start, end) => {
         // Thick blue line at top
         doc.setFillColor(0, 32, 96);
         doc.rect(10, 10, pageWidth - 20, 2, 'F');
-        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-            try {
-                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", 10, 16.5, 33, 11);
-            } catch (e) {
-                console.warn("Error agregando logotipo del reporte:", e);
-            }
-        }
+        drawReportLogo(doc, logoInfo, 10, 16.5, 33, 11);
         // Title and Subtitle - Restored tight vertical spacing
         doc.setFont(undefined, 'bold');
         doc.setTextColor(0, 32, 96);
@@ -343,7 +337,7 @@ const exportVisitPdfPortraitLegacy = async (ar, start, end) => {
 // truncar el detalle de entrada/salida. Se mantienen los logotipos actuales
 // del reporte (logo_os y logo_n); la maqueta recibida solo sirve de referencia.
 export const exportVisitPdf = async (ar, start, end) => {
-    const reportLogoUrl = await getReportLogoDataUrl();
+    const logoInfo = await getReportLogoInfo();
     // @ts-ignore
     window.jsPDF = window.jspdf.jsPDF;
     // @ts-ignore
@@ -400,13 +394,7 @@ export const exportVisitPdf = async (ar, start, end) => {
     const drawHeader = (continuation = false) => {
         doc.setFillColor(0, 32, 96);
         doc.rect(margin, 10, tableWidth, 2, 'F');
-        if (reportLogoUrl && reportLogoUrl.trim().length > 0) {
-            try {
-                doc.addImage(reportLogoUrl, reportLogoUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG", margin, 15.75, 48, 8.5);
-            } catch (e) {
-                console.warn("Error agregando logotipo del reporte:", e);
-            }
-        }
+        drawReportLogo(doc, logoInfo, margin, 15.75, 48, 8.5);
         doc.setTextColor(0, 32, 96);
         doc.setFont(undefined, 'bold');
         doc.setFontSize(15);
