@@ -2,7 +2,7 @@
 import { registerEntity, getUserInfo, getEntityData, updateEntity, getFilterEntityData, getFilterEntityCount } from "../../endpoints.js";
 import { drawTagsIntoTables, inputObserver, inputSelect, CloseDialog, filterDataByHeaderType, pageNumbers, fillBtnPagination, searchUniversalSingle2, sleep } from "../../tools.js";
 import { Config } from "../../Configs.js";
-import { tableLayout, UIContact, UIImport, UIProgress } from "./Layout.js";
+import { tableLayout, UIContact, UIImport, UIProgress, UICutoffConfig } from "./Layout.js";
 import { tableLayoutTemplate } from "./Template.js";
 import { isFeatureEnabled, FEATURE_FLAG_FACE_MARCATIONS } from "../../services/featureFlags.js";
 const tableRows = Config.tableRows;
@@ -142,14 +142,18 @@ export class Customers {
           <td>${customer?.permitVisitStatic ? 'Si' : 'No'}</td>
           <td>${customer?.permitPersonalStatic ? 'Si' : 'No'}</td>
           <td class="entity_options">
-              <button class="button" id="edit-entity" data-entityId="${customer.id}">
+              <button class="button" id="edit-entity" data-entityId="${customer.id}" title="Editar Empresa">
                 <i class="fa-solid fa-pen"></i>
               </button>
 
-              <button class="button" id="convert-entity" data-entityId="${customer.id}">
+              <button class="button" id="config-cutoff" data-entityId="${customer.id}" title="Configuración de Avisos y Notificaciones">
+                <i class="fa-solid fa-clock"></i>
+              </button>
+
+              <button class="button" id="convert-entity" data-entityId="${customer.id}" title="Editar Contacto">
                 <i class="fa-solid fa-shield"></i>
             </button>
-          </dt>
+          </td>
         `;
                 table.appendChild(row);
                 drawTagsIntoTables();
@@ -158,6 +162,7 @@ export class Customers {
         this.register();
         this.export();
         this.updateContact();
+        this.setupCutoffConfigEvents();
         this.edit(this.entityDialogContainer, data);
     }
     pagination(items, limitRows, currentPage) {
@@ -1132,11 +1137,255 @@ export class Customers {
             });
         });
   }
+
+    setupCutoffConfigEvents() {
+        const configButtons = document.querySelectorAll('#config-cutoff');
+        configButtons.forEach(btn => {
+            const customerId = btn.dataset.entityid;
+            btn.addEventListener('click', async () => {
+                const customer = await getEntityData('Customer', customerId);
+                this.renderCutoffInterface(customer);
+            });
+        });
+    }
+
+    async renderCutoffInterface(customer) {
+        this.dialogContainer.style.display = 'block';
+        this.dialogContainer.innerHTML = UICutoffConfig;
+
+        const sendUserEnabledCheck = document.getElementById('send-user-enabled');
+        const sendEmailEnabledCheck = document.getElementById('send-email-enabled');
+        const emailCutoffInput = document.getElementById('email-cutoff-input');
+        const emailAlertActiveCheck = document.getElementById('email-alert-active');
+        const emailAlertInput = document.getElementById('email-alert-input');
+        const cutoffHoursList = document.getElementById('cutoff-hours-list');
+
+        emailCutoffInput.value = customer?.emailCutoff ?? '';
+        emailAlertInput.value = customer?.emailAlert ?? '';
+
+        let currentCutoff = null;
+        try {
+            currentCutoff = await this.loadCustomerCutoffApi(customer.id);
+            if (currentCutoff) {
+                sendUserEnabledCheck.checked = !!currentCutoff.sendUserEnabled;
+                sendEmailEnabledCheck.checked = !!currentCutoff.sendEmailEnabled;
+            }
+        } catch (e) {
+            console.warn("No se pudo cargar el corte del cliente:", e);
+        }
+
+        this.renderCutoffHoursBadge(cutoffHoursList, currentCutoff, customer.id);
+
+        const closeCutoffDialog = () => {
+            const dialog = document.getElementById('dialog-cutoff-content');
+            if (dialog) new CloseDialog().x(dialog);
+        };
+
+        document.getElementById('cancel-cutoff-btn').addEventListener('click', closeCutoffDialog);
+        document.getElementById('cancel-cutoff-icon').addEventListener('click', closeCutoffDialog);
+
+        document.getElementById('btn-send-test-email').addEventListener('click', () => {
+            alert("Correo de prueba solicitado.");
+        });
+
+        document.getElementById('save-cutoff-btn').addEventListener('click', async () => {
+            const valCutoff = this.validateEmailListFormat(emailCutoffInput.value, 2, "Sección 1 (Visitas abiertas)");
+            if (!valCutoff.valid) {
+                alert(valCutoff.error);
+                return;
+            }
+
+            const valAlert = this.validateEmailListFormat(emailAlertInput.value, 5, "Sección 2 (Correos Novedades)");
+            if (!valAlert.valid) {
+                alert(valAlert.error);
+                return;
+            }
+
+            try {
+                const rawCustomer = JSON.stringify({
+                    "emailCutoff": valCutoff.cleanValue,
+                    "emailAlert": valAlert.cleanValue
+                });
+                await updateEntity('Customer', customer.id, rawCustomer);
+
+                if (currentCutoff) {
+                    const rawCutoff = JSON.stringify({
+                        "name": currentCutoff.name,
+                        "cutoffTime": currentCutoff.cutoffTime,
+                        "module": "VISITAS",
+                        "customerId": customer.id,
+                        "sendUserEnabled": sendUserEnabledCheck.checked,
+                        "sendEmailEnabled": sendEmailEnabledCheck.checked,
+                        "pointEnabled": currentCutoff.pointEnabled ?? true
+                    });
+                    await this.updateCustomerCutoffApi(currentCutoff.id, rawCutoff);
+                }
+
+                alert("Configuración guardada exitosamente.");
+                closeCutoffDialog();
+                new Customers().render(infoPage.offset, infoPage.currentPage, infoPage.search);
+            } catch (err) {
+                alert("Error al guardar la configuración: " + (err.message || err));
+            }
+        });
+    }
+
+    renderCutoffHoursBadge(container, cutoff, customerId) {
+        container.innerHTML = '';
+        if (cutoff && cutoff.cutoffTime) {
+            const badge = document.createElement('div');
+            badge.style.cssText = "display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; font-weight: 600; padding: 6px 14px; border-radius: 20px; font-size: 14px;";
+            badge.innerHTML = `<span>${cutoff.cutoffTime}</span> <i class="fa-solid fa-xmark" id="remove-cutoff-time" style="cursor: pointer; margin-left: 4px;" title="Eliminar hora"></i>`;
+            container.appendChild(badge);
+
+            const removeBtn = badge.querySelector('#remove-cutoff-time');
+            removeBtn.addEventListener('click', async () => {
+                if (confirm("¿Desea eliminar la hora de corte configurada?")) {
+                    try {
+                        await this.deleteCustomerCutoffApi(cutoff.id);
+                        alert("Hora de corte eliminada.");
+                        const updatedCustomer = await getEntityData('Customer', customerId);
+                        this.renderCutoffInterface(updatedCustomer);
+                    } catch (e) {
+                        alert("Error al eliminar hora de corte: " + (e.message || e));
+                    }
+                }
+            });
+        }
+
+        const addBtn = document.createElement('button');
+        addBtn.className = "btn btn_secondary";
+        addBtn.style.cssText = "border: 1px dashed #94a3b8; background: #f8fafc; border-radius: 20px; padding: 6px 14px; font-size: 14px; font-weight: 600; color: #475569; cursor: pointer;";
+        addBtn.innerHTML = `<i class="fa-solid fa-plus"></i> &nbsp; Agregar hora`;
+
+        if (cutoff && cutoff.cutoffTime) {
+            addBtn.addEventListener('click', () => {
+                alert("Solo se permite registrar máximo una hora de corte por cliente.");
+            });
+        } else {
+            addBtn.addEventListener('click', async () => {
+                const newTime = prompt("Ingrese la hora de corte exacta en punto (formato HH:00, ej: 07:00, 14:00, 19:00):");
+                if (newTime) {
+                    const trimmedTime = newTime.trim();
+                    if (!/^(0[0-9]|1[0-9]|2[0-3]):00$/.test(trimmedTime)) {
+                        alert("La hora de corte debe ser una hora exacta en punto (ej: 07:00, 14:00, 19:00). No se permiten minutos distintos de :00.");
+                        return;
+                    }
+                    try {
+                        const raw = JSON.stringify({
+                            "cutoffTime": trimmedTime,
+                            "module": "VISITAS",
+                            "customerId": customerId,
+                            "pointEnabled": true
+                        });
+                        await this.createCustomerCutoffApi(raw);
+                        alert("Hora de corte agregada exitosamente.");
+                        const updatedCustomer = await getEntityData('Customer', customerId);
+                        this.renderCutoffInterface(updatedCustomer);
+                    } catch (e) {
+                        alert("Error al agregar la hora de corte: " + (e.message || e));
+                    }
+                }
+            });
+        }
+        container.appendChild(addBtn);
+    }
+
+    validateEmailListFormat(rawEmails, maxAllowed, fieldLabel) {
+        if (!rawEmails || rawEmails.trim() === '') {
+            return { valid: true, cleanValue: '' };
+        }
+
+        const trimmed = rawEmails.trim();
+        if (/\s/.test(trimmed)) {
+            return { valid: false, error: `${fieldLabel}: No se permiten espacios en blanco. Separe los correos únicamente con punto y coma (;).` };
+        }
+
+        const emails = trimmed.split(';').filter(e => e !== '');
+
+        if (emails.length > maxAllowed) {
+            return { valid: false, error: `${fieldLabel}: Se permiten como máximo ${maxAllowed} correo(s). Ha ingresado ${emails.length}.` };
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        for (const email of emails) {
+            if (!emailRegex.test(email)) {
+                return { valid: false, error: `${fieldLabel}: El correo '${email}' no tiene un formato válido.` };
+            }
+        }
+
+        return { valid: true, cleanValue: emails.join(';') };
+    }
+
+    async loadCustomerCutoffApi(customerId) {
+        const baseUrl = window.APP_CONFIG?.baseUrl ?? 'https://backend.netliinks.com:443/';
+        const token = localStorage.getItem('access_token');
+        const res = await fetch(`${baseUrl}rest/customer-cutoffs?customerId=${customerId}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return (data && data.content && data.content.length > 0) ? data.content[0] : null;
+    }
+
+    async createCustomerCutoffApi(raw) {
+        const baseUrl = window.APP_CONFIG?.baseUrl ?? 'https://backend.netliinks.com:443/';
+        const token = localStorage.getItem('access_token');
+        const res = await fetch(`${baseUrl}rest/customer-cutoffs`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: raw
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || 'Error al crear la hora de corte');
+        }
+        return await res.json();
+    }
+
+    async updateCustomerCutoffApi(id, raw) {
+        const baseUrl = window.APP_CONFIG?.baseUrl ?? 'https://backend.netliinks.com:443/';
+        const token = localStorage.getItem('access_token');
+        const res = await fetch(`${baseUrl}rest/customer-cutoffs/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: raw
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || 'Error al actualizar la hora de corte');
+        }
+        return await res.json();
+    }
+
+    async deleteCustomerCutoffApi(id) {
+        const baseUrl = window.APP_CONFIG?.baseUrl ?? 'https://backend.netliinks.com:443/';
+        const token = localStorage.getItem('access_token');
+        const res = await fetch(`${baseUrl}rest/customer-cutoffs/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        if (!res.ok) {
+            throw new Error('Error al eliminar la hora de corte');
+        }
+    }
+
     close() {
         const closeButton = document.getElementById('close');
         const editor = document.getElementById('entity-editor-container');
         closeButton.addEventListener('click', () => {
-            //console.log('close');
             new CloseDialog().x(editor);
         });
     }
