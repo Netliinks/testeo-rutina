@@ -190,9 +190,14 @@ export const UICutoffConfig = `
             <div class="cutoff_card" style="flex: 1; min-width: 340px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
               <div>
                 <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 8px;">1. Visitas abiertas</h3>
-                <p style="font-size: 13px; color: #64748b; margin-bottom: 20px; line-height: 1.5;">
+                <p style="font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.5;">
                   A cada hora de corte, si hay visitas sin salida, se avisa. Una sola revisión por sede, no cada minuto.
                 </p>
+
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                  <input type="checkbox" id="cutoff-point-enabled" style="width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer;">
+                  <label for="cutoff-point-enabled" style="font-size: 14px; font-weight: 700; color: #0f172a; cursor: pointer; margin: 0; text-transform: uppercase; letter-spacing: 0.03em;">Activar corte automático</label>
+                </div>
 
                 <div style="margin-bottom: 20px;">
                   <label style="font-weight: 600; font-size: 14px; color: #1e293b; display: block; margin-bottom: 10px;">Horas de corte</label>
@@ -232,21 +237,13 @@ export const UICutoffConfig = `
                   <label for="email-alert-active" style="font-size: 14px; font-weight: 700; color: #0f172a; cursor: pointer; margin: 0; text-transform: uppercase; letter-spacing: 0.03em;">ACTIVO PARA ESTE CLIENTE</label>
                 </div>
 
-                <div style="margin-bottom: 18px;">
+                <div style="margin-bottom: 20px;">
                   <label for="email-alert-input" style="font-weight: 600; font-size: 13px; color: #475569; display: block; margin-bottom: 6px;">Destinatarios (lista propia, distinta a la de alertas - máx 5, sep por ; sin espacios)</label>
                   <input type="text" id="email-alert-input" style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s;" placeholder="seguridad@cliente.com;jefe.garita@empresa.com" autocomplete="off">
                 </div>
 
-                <div style="margin-bottom: 20px;">
-                  <label style="font-weight: 600; font-size: 14px; color: #1e293b; display: block; margin-bottom: 10px;">¿Qué tipos envían correo?</label>
-                  <div style="display: flex; gap: 20px;">
-                    <label style="font-size: 14px; color: #334155; cursor: pointer; display: flex; align-items: center; gap: 6px;"><input type="radio" name="novedad-type" value="all" checked style="accent-color: #2563eb;"> Todos</label>
-                    <label style="font-size: 14px; color: #334155; cursor: pointer; display: flex; align-items: center; gap: 6px;"><input type="radio" name="novedad-type" value="custom" style="accent-color: #2563eb;"> Solo los que marque</label>
-                  </div>
-                </div>
-
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; font-size: 12px; color: #475569; margin-bottom: 20px; line-height: 1.5;">
-                  Sale por la cuenta que ya existe en "Correo de empresa" (SMTP propio de la empresa de seguridad). Si no está configurada, no se envía. Cada envío queda registrado como enviado o fallido.
+                  Sale por la cuenta que ya existe en "Correo de empresa" (SMTP propio de la empresa de seguridad). Si no está configurada, se envía por defecto.
                 </div>
               </div>
 

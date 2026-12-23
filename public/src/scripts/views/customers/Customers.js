@@ -746,6 +746,10 @@ export class Customers {
             <div class="input_checkbox">
                 <label><input type="checkbox" class="checkbox" id="entity-qr-static"> Permitir QR estático para visita</label>
             </div>
+
+            <div class="input_checkbox">
+                <label><input type="checkbox" class="checkbox" id="entity-permit-noti-visit"> Permitir Notificaciones de Visita</label>
+            </div>
             <br>
 
              <div class="material_input">
@@ -861,6 +865,11 @@ export class Customers {
               checkboxQRStatic?.setAttribute('checked', 'true');
             }
 
+            const checkboxPermitNotiVisit = document.getElementById('entity-permit-noti-visit');
+            if (data?.permitNotiVisit === true) {
+              checkboxPermitNotiVisit?.setAttribute('checked', 'true');
+            }
+
             const licenseType = document.getElementById('license-type');
             licenseType.value = data?.licenseType ?? 'STANDARD';
             inputObserver();
@@ -967,6 +976,7 @@ export class Customers {
               // @ts-ignore
               routine: document.getElementById('entity-routine'),
               qrstatic: document.getElementById('entity-qr-static'),
+              permitNotiVisit: document.getElementById('entity-permit-noti-visit'),
               reqNroVisitEmer: document.getElementById('entity-required-visitemer'),
               reqNroVehicle: document.getElementById('entity-required-vehicular'),
               reqNroReport: document.getElementById('entity-required-report'),
@@ -1011,6 +1021,7 @@ export class Customers {
                   "permitVehicular": `${$value.vehicular.checked ? true : false}`,
                   "permitRoutine": `${$value.routine.checked ? true : false}`,
                   'permitVisitStatic': `${$value.qrstatic.checked ? true : false}`,
+                  'permitNotiVisit': `${$value.permitNotiVisit.checked ? true : false}`,
                   'reqNroVisitEmer': `${$value.reqNroVisitEmer.value ?? 0}`,
                   'reqNroVehicle': `${$value.reqNroVehicle.value ?? 0}`,
                   'reqNroReport': `${$value.reqNroReport.value ?? 0}`,
@@ -1155,6 +1166,7 @@ export class Customers {
 
         const sendUserEnabledCheck = document.getElementById('send-user-enabled');
         const sendEmailEnabledCheck = document.getElementById('send-email-enabled');
+        const cutoffPointEnabledCheck = document.getElementById('cutoff-point-enabled');
         const emailCutoffInput = document.getElementById('email-cutoff-input');
         const emailAlertActiveCheck = document.getElementById('email-alert-active');
         const emailAlertInput = document.getElementById('email-alert-input');
@@ -1169,6 +1181,9 @@ export class Customers {
             if (currentCutoff) {
                 sendUserEnabledCheck.checked = !!currentCutoff.sendUserEnabled;
                 sendEmailEnabledCheck.checked = !!currentCutoff.sendEmailEnabled;
+                cutoffPointEnabledCheck.checked = currentCutoff.pointEnabled !== false;
+            } else {
+                cutoffPointEnabledCheck.checked = true;
             }
         } catch (e) {
             console.warn("No se pudo cargar el corte del cliente:", e);
@@ -1216,7 +1231,7 @@ export class Customers {
                         "customerId": customer.id,
                         "sendUserEnabled": sendUserEnabledCheck.checked,
                         "sendEmailEnabled": sendEmailEnabledCheck.checked,
-                        "pointEnabled": currentCutoff.pointEnabled ?? true
+                        "pointEnabled": cutoffPointEnabledCheck.checked
                     });
                     await this.updateCustomerCutoffApi(currentCutoff.id, rawCutoff);
                 }
@@ -1272,11 +1287,13 @@ export class Customers {
                         return;
                     }
                     try {
+                        const cutoffPointEnabledCheck = document.getElementById('cutoff-point-enabled');
+                        const isPointActive = cutoffPointEnabledCheck ? cutoffPointEnabledCheck.checked : true;
                         const raw = JSON.stringify({
                             "cutoffTime": trimmedTime,
                             "module": "VISITAS",
                             "customerId": customerId,
-                            "pointEnabled": true
+                            "pointEnabled": isPointActive
                         });
                         await this.createCustomerCutoffApi(raw);
                         alert("Hora de corte agregada exitosamente.");
