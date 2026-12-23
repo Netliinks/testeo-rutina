@@ -748,7 +748,7 @@ export class Customers {
             </div>
 
             <div class="input_checkbox">
-                <label><input type="checkbox" class="checkbox" id="entity-permit-noti-visit"> Permitir Notificaciones de Visita</label>
+                <label><input type="checkbox" class="checkbox" id="entity-permit-noti-visit"> Permitir corte de visita / envio de novedades</label>
             </div>
             <br>
 
