@@ -1277,35 +1277,46 @@ export class Customers {
             addBtn.addEventListener('click', () => {
                 alert("Solo se permite registrar máximo una hora de corte por cliente.");
             });
+            container.appendChild(addBtn);
         } else {
+            const selectTime = document.createElement('select');
+            selectTime.id = "cutoff-time-select";
+            selectTime.style.cssText = "padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 500; color: #334155; background: #ffffff; cursor: pointer; outline: none;";
+
+            let options = `<option value="" disabled selected>Seleccionar hora</option>`;
+            for (let i = 0; i < 24; i++) {
+                const hourStr = `${String(i).padStart(2, '0')}:00`;
+                options += `<option value="${hourStr}">${hourStr}</option>`;
+            }
+            selectTime.innerHTML = options;
+
+            container.appendChild(selectTime);
+            container.appendChild(addBtn);
+
             addBtn.addEventListener('click', async () => {
-                const newTime = prompt("Ingrese la hora de corte exacta en punto (formato HH:00, ej: 07:00, 14:00, 19:00):");
-                if (newTime) {
-                    const trimmedTime = newTime.trim();
-                    if (!/^(0[0-9]|1[0-9]|2[0-3]):00$/.test(trimmedTime)) {
-                        alert("La hora de corte debe ser una hora exacta en punto (ej: 07:00, 14:00, 19:00). No se permiten minutos distintos de :00.");
-                        return;
-                    }
-                    try {
-                        const cutoffPointEnabledCheck = document.getElementById('cutoff-point-enabled');
-                        const isPointActive = cutoffPointEnabledCheck ? cutoffPointEnabledCheck.checked : true;
-                        const raw = JSON.stringify({
-                            "cutoffTime": trimmedTime,
-                            "module": "VISITAS",
-                            "customerId": customerId,
-                            "pointEnabled": isPointActive
-                        });
-                        await this.createCustomerCutoffApi(raw);
-                        alert("Hora de corte agregada exitosamente.");
-                        const updatedCustomer = await getEntityData('Customer', customerId);
-                        this.renderCutoffInterface(updatedCustomer);
-                    } catch (e) {
-                        alert("Error al agregar la hora de corte: " + (e.message || e));
-                    }
+                const selectedTime = selectTime.value;
+                if (!selectedTime) {
+                    alert("Por favor seleccione una hora de corte.");
+                    return;
+                }
+                try {
+                    const cutoffPointEnabledCheck = document.getElementById('cutoff-point-enabled');
+                    const isPointActive = cutoffPointEnabledCheck ? cutoffPointEnabledCheck.checked : true;
+                    const raw = JSON.stringify({
+                        "cutoffTime": selectedTime,
+                        "module": "VISITAS",
+                        "customerId": customerId,
+                        "pointEnabled": isPointActive
+                    });
+                    await this.createCustomerCutoffApi(raw);
+                    alert("Hora de corte agregada exitosamente.");
+                    const updatedCustomer = await getEntityData('Customer', customerId);
+                    this.renderCutoffInterface(updatedCustomer);
+                } catch (e) {
+                    alert("Error al agregar la hora de corte: " + (e.message || e));
                 }
             });
         }
-        container.appendChild(addBtn);
     }
 
     validateEmailListFormat(rawEmails, maxAllowed, fieldLabel) {
